@@ -7,20 +7,26 @@ const thomas = {
     {
       category: 'curry',
       hours: 20,
+      minutes: 24,
       hourlyRate: 203,
-      overtime: 2
+      overtimehours: 2,
+      overtimeMinutes:27
     },
     {
       category: 'front desk',
       hours: 20,
+      minutes: 54,
       hourlyRate: 203,
-      overtime: 0
+      overtimehours: 0,
+      overtimeMinutes : 40
     },
     {
       category: 'Fry table',
       hours: 40,
+      minutes : 33,
       hourlyRate: 207,
-      overtime: 4
+      overtimehours: 4,
+      overtimeMinutes: 57
     }
   ],
   bonuses: 400,
@@ -33,8 +39,10 @@ const david = {
     {
       category: 'Fry table',
       hours: 60,
+      minutes : 5,
       hourlyRate: 0,
-      overtime: 3
+      overtimehours: 3,
+      overtimeMinutes : 27
     }
   ],
   bonuses: 300,
@@ -47,8 +55,10 @@ const alex = {
     {
       category: 'curry',
       hours: 80,
+      minutes :0 ,
       hourlyRate: 203,
-      overtime: 4
+      overtimehours: 4,
+      overtimeMinutes : 15
     }
   ],
   bonuses: 500,
@@ -59,14 +69,14 @@ employees.push(thomas,david,alex);
 
 function calculateBaseSalary (employee) {
   const BaseSalary = employee.workRecords.reduce((total, record) => {
-    return total + record.hours * record.hourlyRate
+    return total + (record.hours + record.minutes / 60) * record.hourlyRate
   }, 0)
   return BaseSalary
 }
 
 function calculateOvertimeSalary (employee) {
   const OvertimePay = employee.workRecords.reduce((totalOvertime, record) => {
-    return totalOvertime + record.overtime * record.hourlyRate * 1.5
+    return totalOvertime + (record.overtimehours + record.overtimeMinutes /60 )* record.hourlyRate * 1.5
   }, 0)
   return OvertimePay
 }
@@ -89,8 +99,23 @@ function validateEmployee (employee) {
     return false
   }
   const invalidRecord = employee.workRecords.some((record) => {
-    return record.hours < 0 || record.overtime < 0 || record.hourlyRate <= 0
-  });
+    return !Number.isInteger(record.hours) ||
+           record.hours < 0 ||
+
+           !Number.isInteger(record.minutes) ||
+           record.minutes < 0 ||
+           record.minutes >= 60 ||
+
+           !Number.isInteger(record.overtimehours) ||
+           record.overtimehours < 0 ||
+
+           !Number.isInteger(record.overtimeMinutes) ||
+           record.overtimeMinutes < 0 ||
+           record.overtimeMinutes >= 60 ||
+
+           !Number.isFinite(record.hourlyRate) ||
+           record.hourlyRate <= 0;
+});
 
   if (invalidRecord) {
     return false
@@ -135,4 +160,6 @@ console.log("Valid Employees: ");
 console.table(result.payroll);
 
 console.log("Invalid Employees: ");
-console.table(result.invalidEmployees);
+console.table(result.invalidEmployees)
+
+//console.table(alex.workRecords)
