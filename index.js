@@ -95,42 +95,69 @@ function calculateNetSalary (employee) {
 }
 
 function validateEmployee (employee) {
+  const errors = [];
+
+  if (!Number.isFinite(employee.bonuses) ||
+    employee.bonuses < 0) {
+    errors.push("Invalid bonus amount");
+  }
+
+  if (!Number.isFinite(employee.deductions) ||
+    employee.deductions < 0) {
+    errors.push("Invalid deduction amount");
+  }
+  
   if (employee.name.trim() === "") {
-    return false
+    errors.push( "employee name cannot be empty ");
   }
-  const invalidRecord = employee.workRecords.some((record) => {
-    return !Number.isInteger(record.hours) ||
-           record.hours < 0 ||
+  
+  const invalidRecord = employee.workRecords.forEach((record) => {
 
-           !Number.isInteger(record.minutes) ||
-           record.minutes < 0 ||
-           record.minutes >= 60 ||
+    if (!Number.isInteger(record.hours) ||
+        record.hours < 0) {
+        errors.push("Invalid working hours")
+    }
 
-           !Number.isInteger(record.overtimehours) ||
-           record.overtimehours < 0 ||
+    if (!Number.isInteger(record.minutes) ||
+        record.minutes < 0 ||
+        record.minutes >= 60) {
+        errors.push("Invalid working minutes")
+    }
 
-           !Number.isInteger(record.overtimeMinutes) ||
-           record.overtimeMinutes < 0 ||
-           record.overtimeMinutes >= 60 ||
+    if(!Number.isInteger(record.overtimehours) ||
+        record.overtimehours < 0 ){
+        errors.push("Invalid working overtime hours")
+    }
 
-           !Number.isFinite(record.hourlyRate) ||
-           record.hourlyRate <= 0;
-});
+    if(!Number.isInteger(record.overtimeMinutes) ||
+        record.overtimeMinutes < 0 ||
+        record.overtimeMinutes >= 60 ){
+        errors.push("Invalid working overtime minutes")
+    }
 
-  if (invalidRecord) {
-    return false
-  } else {
-    return true
-  }
+    if(!Number.isFinite(record.hourlyRate) ||
+        record.hourlyRate <= 0 ){
+        errors.push("Invalid hourly Rate ")
+    }
+
+    
+  });
+
+  return {
+        valid : errors.length === 0 ,
+        errors : errors 
+      };  
+
 }
+
 
 function generatePayroll (employees) {
   const validEmployee = employees.filter(employee => {
-    return validateEmployee(employee)
+    return validateEmployee(employee).valid ;
   })
 
   const invalidEmployees = employees.filter(employee => {
-    return !validateEmployee(employee)
+    return !validateEmployee(employee).valid ; 
   })
 
   const payroll = validEmployee.map(employee => {
@@ -141,10 +168,10 @@ function generatePayroll (employees) {
 
     const employeePayroll = {
       name: employee.name,
-      base_pay: basePay,
-      Overtime_pay: overtimepay,
-      gross_pay: grosspay,
-      net_pay: netpay
+      base_pay: Math.round(basePay),
+      Overtime_pay: Math.round(overtimepay),
+      gross_pay: Math.round(grosspay),
+      net_pay: Math.round(netpay)
     }
     return employeePayroll
   })
@@ -156,10 +183,13 @@ function generatePayroll (employees) {
 
 const result = generatePayroll(employees)
 
-console.log("Valid Employees: ");
-console.table(result.payroll);
+//console.log("Valid Employees: ");
+//console.table(result.payroll);
 
-console.log("Invalid Employees: ");
-console.table(result.invalidEmployees)
+//console.log("Invalid Employees: ");
+//console.table(result.invalidEmployees)
 
 //console.table(alex.workRecords)
+
+console.log(validateEmployee(thomas))
+console.log(validateEmployee(david))
