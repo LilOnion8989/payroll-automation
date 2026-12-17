@@ -1,3 +1,6 @@
+const fs = require("node:fs");
+
+
 const employees = []
 
 const thomas = {
@@ -38,8 +41,8 @@ const david = {
   workRecords: [
     {
       category: 'Fry table',
-      hours: 60,
-      minutes : 5,
+      hours:-5,
+      minutes : 300,
       hourlyRate: 0,
       overtimehours: 3,
       overtimeMinutes : 27
@@ -76,7 +79,7 @@ function calculateBaseSalary (employee) {
 
 function calculateOvertimeSalary (employee) {
   const OvertimePay = employee.workRecords.reduce((totalOvertime, record) => {
-    return totalOvertime + (record.overtimehours + record.overtimeMinutes /60 )* record.hourlyRate * 1.5
+    return totalOvertime + (record.overtimehours + record.overtimeMinutes /60 )* record.hourlyRate
   }, 0)
   return OvertimePay
 }
@@ -152,12 +155,20 @@ function validateEmployee (employee) {
 
 
 function generatePayroll (employees) {
-  const validEmployee = employees.filter(employee => {
+  const validEmployee = employees.filter((employee)=> {
     return validateEmployee(employee).valid ;
   })
 
-  const invalidEmployees = employees.filter(employee => {
-    return !validateEmployee(employee).valid ; 
+  const invalidEmployees = employees
+  .filter(employee => { return !validateEmployee(employee).valid ; 
+  })
+  .map((employee)=>{
+    const savedResult = validateEmployee(employee)
+
+    return {
+      name : employee.name,
+      errors : savedResult.errors
+    }
   })
 
   const payroll = validEmployee.map(employee => {
@@ -181,7 +192,25 @@ function generatePayroll (employees) {
   }
 }
 
+
+ function generateCSV(payroll){
+  const rows = payroll.map((employee)=>{
+    return `${employee.name},${employee.base_pay},${employee.Overtime_pay},${employee.gross_pay},${employee.net_pay}`
+  })
+  return rows.join("\n") ;
+ }
+const headers = "name,base_pay,overtime_pay,gross_pay,net_pay";
 const result = generatePayroll(employees)
+const csv =  generateCSV(result.payroll);
+const finalResult = headers + "\n" + csv ;
+
+
+function exportCSV(csvContent) {
+  fs.writeFileSync("payroll.csv", csvContent);
+
+}
+
+exportCSV(finalResult);
 
 //console.log("Valid Employees: ");
 //console.table(result.payroll);
@@ -191,5 +220,3 @@ const result = generatePayroll(employees)
 
 //console.table(alex.workRecords)
 
-console.log(validateEmployee(thomas))
-console.log(validateEmployee(david))
